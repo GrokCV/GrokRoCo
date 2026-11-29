@@ -10,7 +10,7 @@ Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimi
 [![Code license](https://img.shields.io/badge/Code-MIT-16806A)](LICENSE)
 ![Paper](https://img.shields.io/badge/arXiv-coming%20soon-B31B1B)
 
-[🧭 Overview](#overview) · [🏗️ Architecture](#architecture) · [🗂️ RoCo-Bench](#benchmark) · [🚀 Quick start](#quick-start) · [📚 Citation](#citation)
+[🚀 Quick start](#quick-start) · [🧭 Overview](#overview) · [🏗️ Architecture](#architecture) · [🗂️ RoCo-Bench](#benchmark) · [📚 Citation](#citation)
 
 </div>
 
@@ -25,71 +25,6 @@ Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimi
 - **A shared baseline:** independent RT-DETRv2-R18 branches using the same data interface, trainer and evaluator.
 
 The arXiv link and our BibTeX entry will be added when available.
-
-<a id="architecture"></a>
-## 🏗️ RoCoDet architecture
-
-<p align="center">
-  <img src="figures/architecture.png" alt="RoCoDet architecture with two native detection branches, SPM, OQC, RCQI and TMR" width="1000">
-</p>
-
-<p align="center">
-  <a href="figures/architecture.pdf">📄 Original PDF</a> ·
-  <a href="figures/query-interaction.pdf">🔎 Query interaction</a> ·
-  <a href="figures/paradigms.pdf">↔ Detection paradigms</a>
-</p>
-
-**SPM** estimates local position–area distributions and class counts. **OQC** condenses source queries into query centers. **RCQI** retrieves complementary source information, while **TMR** estimates input quality to scale cross-modal messages. Receiver-local position–area evidence uses a separate gate.
-
-| Configuration prefix | Model |
-| --- | --- |
-| `rocodet` | RoCoDet with scene priors and reliability-guided cooperation |
-| `rtdetrv2` | Two independent RT-DETRv2-R18 branches |
-
-<a id="benchmark"></a>
-## 🗂️ RoCo-Bench
-
-RoCo-Bench adapts three existing datasets to paired detection in native RGB and RDM coordinates. It provides paired-sample selection, adapted annotations and fixed train/validation/test splits; it is not an unchanged release of the source datasets.
-
-<p align="center">
-  <a href="figures/benchmark.pdf"><img src="figures/benchmark.png" alt="RoCo-Bench paired samples; open the PDF for full detail" width="340"></a>
-</p>
-
-<details>
-<summary>🔎 Expand the full sample gallery</summary>
-
-![Paired RGB and RDM samples](figures/benchmark.png)
-
-</details>
-
-[📄 Original dataset figure PDF](figures/benchmark.pdf)
-
-Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are shown in their respective modalities. The paper figure uses display crops and resizing; RDM brightness is not comparable across datasets.
-
-| Dataset | Train | Validation | Test | Total |
-| --- | ---: | ---: | ---: | ---: |
-| CARRADA | 3,527 | 765 | 738 | 5,030 |
-| FloW-RI | 2,339 | 533 | 557 | 3,429 |
-| RADIal | 6,162 | 984 | 1,023 | 8,169 |
-
-### 📦 Data and model downloads
-
-| Archive | Download | Access code | Extract to |
-| --- | --- | --- | --- |
-| RoCo-Bench.zip | [Baidu Netdisk](https://pan.baidu.com/s/16C46VuurpKhpvMteIhplYw) | `6nkq` | `data/` |
-| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` | Repository root |
-
-The archives include their top-level folders. The resulting paths should be `data/RoCo-Bench/` and `checkpoints/`, without an extra nested folder.
-
-**[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
-
-| Component | Original source | Terms |
-| --- | --- | --- |
-| CARRADA | [Official dataset](https://arthurouaknine.github.io/codeanddata/carrada) | CC BY-NC-SA 4.0 |
-| FloW-RI | [Official access instructions](https://github.com/ORCAUBOAT/FloW-Dataset) | Redistribution terms or permission pending confirmation. |
-| RADIal | [Official dataset](https://github.com/valeoai/RADIal) | Redistribution terms or permission pending confirmation. |
-
-See [dataset sources and terms](data/SOURCES.md) for component-specific permissions and the proposed data license. Official source downloads are not preprocessed RoCo-Bench packages.
 
 <a id="quick-start"></a>
 ## 🚀 Quick start
@@ -122,24 +57,18 @@ git -C third_party/RT-DETR checkout 29320b6
 
 The expected decoder file is `third_party/RT-DETR/rtdetrv2_pytorch/src/zoo/rtdetr/rtdetrv2_decoder.py`. For an alternative location, pass `--reference-root` or set `ROCODET_REFERENCE_ROOT` to the `rtdetrv2_pytorch` directory containing `src/`.
 
-### 2. Prepare data and weights
+### 2. Download data and weights
 
-```text
-GrokRoCo/
-├── data/RoCo-Bench/
-│   ├── samples/<dataset>/<sequence_id>/
-│   │   ├── rgb/
-│   │   └── rdm/
-│   └── labels/<dataset>/
-│       ├── train.jsonl
-│       ├── val.jsonl
-│       ├── test.jsonl
-│       └── statistics.json
-└── checkpoints/
-    ├── RoCoDet/<dataset>/
-    ├── RT-DETRv2-R18/<dataset>/
-    └── pretrained/
-```
+| Archive | Download | Access code | Extract to |
+| --- | --- | --- | --- |
+| RoCo-Bench.zip | [Baidu Netdisk](https://pan.baidu.com/s/16C46VuurpKhpvMteIhplYw) | `6nkq` | `data/` |
+| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` | Repository root |
+
+The archives include their top-level folders. The resulting paths should be `data/RoCo-Bench/` and `checkpoints/`, without an extra nested folder.
+
+**[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
+
+Dataset-specific redistribution conditions remain in effect; FloW-RI and RADIal permission confirmation is pending. See [sources and terms](data/SOURCES.md).
 
 ### 3. Predict one pair
 
@@ -169,12 +98,7 @@ The output contains RGB and RDM boxes in native coordinates. Use `--device cuda:
       {
         "image_id": 6068,
         "category_id": 3,
-        "bbox": [
-          2.3038,
-          361.3936,
-          196.7617,
-          356.8604
-        ],
+        "bbox": [2.3038, 361.3936, 196.7617, 356.8604],
         "score": 0.936
       }
     ],
@@ -182,12 +106,7 @@ The output contains RGB and RDM boxes in native coordinates. Use `--device cuda:
       {
         "image_id": 6068,
         "category_id": 3,
-        "bbox": [
-          0.9226,
-          11.943,
-          33.378,
-          23.736
-        ],
+        "bbox": [0.9226, 11.943, 33.378, 23.736],
         "score": 0.8076
       }
     ]
@@ -198,6 +117,45 @@ The output contains RGB and RDM boxes in native coordinates. Use `--device cuda:
 `bbox` uses `[x, y, width, height]` in native pixels. `category_id` is 1-based within the dataset's active classes; it is not the global label ID. Floating-point results may vary slightly across environments.
 
 </details>
+
+<a id="architecture"></a>
+## 🏗️ RoCoDet architecture
+
+<p align="center">
+  <a href="figures/architecture.pdf"><img src="figures/architecture.png" alt="RoCoDet architecture with two native detection branches, SPM, OQC, RCQI and TMR" width="1000"></a>
+</p>
+
+<p align="center">
+  <a href="figures/architecture.pdf">📄 Original PDF</a> ·
+  <a href="figures/query-interaction.pdf">🔎 Query interaction</a> ·
+  <a href="figures/paradigms.pdf">↔ Detection paradigms</a>
+</p>
+
+**SPM** estimates local position–area distributions and class counts. **OQC** condenses source queries into query centers. **RCQI** retrieves complementary source information, while **TMR** estimates input quality to scale cross-modal messages. Receiver-local position–area evidence uses a separate gate.
+
+| Configuration prefix | Model |
+| --- | --- |
+| `rocodet` | RoCoDet with scene priors and reliability-guided cooperation |
+| `rtdetrv2` | Two independent RT-DETRv2-R18 branches |
+
+<a id="benchmark"></a>
+## 🗂️ RoCo-Bench
+
+RoCo-Bench adapts three existing datasets to paired detection in native RGB and RDM coordinates. It provides paired-sample selection, adapted annotations and fixed train/validation/test splits; it is not an unchanged release of the source datasets.
+
+<p align="center">
+  <a href="figures/benchmark.pdf"><img src="figures/benchmark.png" alt="RoCo-Bench paired samples; open the PDF for full detail" width="600"></a>
+</p>
+
+[📄 Original dataset figure PDF](figures/benchmark.pdf)
+
+Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are shown in their respective modalities. The paper figure uses display crops and resizing; RDM brightness is not comparable across datasets.
+
+| Dataset | Train | Validation | Test | Total |
+| --- | ---: | ---: | ---: | ---: |
+| CARRADA | 3,527 | 765 | 738 | 5,030 |
+| FloW-RI | 2,339 | 533 | 557 | 3,429 |
+| RADIal | 6,162 | 984 | 1,023 | 8,169 |
 
 ## 🏋️ Training
 
@@ -243,7 +201,7 @@ python tools/test.py \
   --output work_dirs/rocodet_flowri_test
 ```
 
-Use `--device cpu` for CPU evaluation. Evaluation covers the complete selected split and saves `metrics.json`, per-modality predictions, ground truth and precision–recall curves. It does not select a new checkpoint.
+Use `--split validation` for validation or `--device cpu` for CPU evaluation. Run `python tools/test.py --help` for all options. Evaluation covers the complete selected split and saves `metrics.json`, per-modality predictions, ground truth and precision–recall curves. It does not select a new checkpoint.
 
 ## 📂 Repository layout
 
