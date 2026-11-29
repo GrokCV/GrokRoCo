@@ -26,3 +26,9 @@ examples/RoCo-Bench/samples/FloW-RI/
 examples/RoCo-Bench/labels/FloW-RI/
 examples/RoCo-Bench/samples/RADIal/
 examples/RoCo-Bench/labels/RADIal/
+
+# Training archives are distributed with cloud checkpoint bundles.
+**/training/train.log
+**/training/metrics.jsonl
+**/training/original/
+checkpoints-with-logs.zip

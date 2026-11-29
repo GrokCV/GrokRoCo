@@ -36,17 +36,17 @@ Pass this path to --coco-checkpoint. Published RoCoDet and baseline checkpoints 
 
 Weight files are excluded from Git.
 
-## Training logs
+## Training records
 
-Each checkpoint bundle includes a `training/` folder beside its weight file, containing `epochs.csv`, `updates.csv` and a coverage README. Logs retain observed numeric values from the original run; missing records are not reconstructed. They are historical training records, not runs of the refactored trainer.
+Training records are delivered in the cloud checkpoint bundle, not committed to this repository. Each model/dataset directory contains its checkpoint and a `training/` directory:
 
-| Model | Dataset | Epoch log | Update log |
-| --- | --- | --- | --- |
-| RoCoDet | CARRADA | 50/50 | 22050/22050 |
-| RoCoDet | FloW-RI | 30/30 | 8790/8790 |
-| RoCoDet | RADIal | 54/80 | 41732/61680 |
-| RT-DETRv2-R18 | CARRADA | 50/50 | 22050/22050 |
-| RT-DETRv2-R18 | FloW-RI | 30/30 | 8790/8790 |
-| RT-DETRv2-R18 | RADIal | 80/80 | 4064/61680 |
+```text
+training/
+  train.log
+  config.json
+  metrics.jsonl
+  README.md
+  original/
+```
 
-Coverage is reported through the last available epoch/update; see each `training/README.md` for row counts and completeness.
+`train.log` consolidates the retained original configuration, environment, initialization, training/validation events and final records. `metrics.jsonl` retains all recorded metric fields; `original/` preserves the source artifacts. These are archival compilations, not new training runs. Coverage and missing periods are documented in each training README and the log's archive-coverage section.
