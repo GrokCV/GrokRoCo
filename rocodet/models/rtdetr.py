@@ -21,14 +21,23 @@ def load_upstream(reference_root):
         "Matcher": ("src.zoo.rtdetr.matcher", "HungarianMatcher"),
         "Criterion": ("src.zoo.rtdetr.rtdetrv2_criterion", "RTDETRCriterionv2"),
     }
+    coco_modules = {
+        name: importlib.import_module(name)
+        for name in ("pycocotools", "pycocotools.coco", "pycocotools.cocoeval", "pycocotools.mask")
+    }
     modules = {}
-    for name, (module_name, attribute) in names.items():
-        module = importlib.import_module(module_name)
-        if not Path(module.__file__).resolve().is_relative_to(root):
-            raise RuntimeError(
-                f"Another RT-DETR source tree is already imported: {module.__file__}"
-            )
-        modules[name] = getattr(module, attribute)
+    try:
+        for name, (module_name, attribute) in names.items():
+            module = importlib.import_module(module_name)
+            if not Path(module.__file__).resolve().is_relative_to(root):
+                raise RuntimeError(
+                    f"Another RT-DETR source tree is already imported: {module.__file__}"
+                )
+            modules[name] = getattr(module, attribute)
+    finally:
+        # Upstream imports replace these modules with faster-coco-eval globally.
+        # Keep the standard evaluator's per-image matches for threshold counts.
+        sys.modules.update(coco_modules)
     return SimpleNamespace(**modules)
 
 

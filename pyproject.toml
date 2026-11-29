@@ -22,3 +22,6 @@ line-length = 100
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
