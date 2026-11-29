@@ -1,39 +1,73 @@
+<div align="center">
+
 # GrokRoCo
+### Towards Projection-Free Radar–Optical Co-Detection
 
-PyTorch implementation of **RoCoDet** for projection-free RGB–range-Doppler co-detection.
+**RoCoDet · RoCo-Bench · Native RGB & RDM Detection**
 
-RoCoDet predicts boxes in each modality's native coordinates. Scene-Prior Mining (SPM) estimates local position–area distributions and class counts. Object-query centers (OQC), receiver-conditioned query interaction (RCQI), and input-quality prediction (TMR) support cross-modal cooperation.
+Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimian Dai
 
-Two models are available:
+![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.1%E2%80%932.5-EE4C2C?logo=pytorch&logoColor=white)
+[![Code license](https://img.shields.io/badge/Code-MIT-16806A)](LICENSE)
+![Paper](https://img.shields.io/badge/arXiv-coming%20soon-B31B1B)
+
+[🧭 Overview](#overview) · [🏗️ Architecture](#architecture) · [🗂️ RoCo-Bench](#benchmark) · [🚀 Quick start](#quick-start) · [📚 Citation](#citation)
+
+</div>
+
+<a id="overview"></a>
+## 🧭 Overview
+
+**GrokRoCo** provides the PyTorch implementation of **RoCoDet**, a query-based model that exchanges information between RGB and range-Doppler observations while predicting boxes in each modality's native coordinates, without requiring an explicit cross-modal spatial projection.
+
+- **Two native outputs:** RGB boxes and RDM boxes from synchronized observations.
+- **Structured cooperation:** scene priors, object-query centers and quality-guided query interaction.
+- **A paired benchmark:** 16,628 RGB–RDM frame pairs across three separately trained and evaluated datasets.
+- **A shared baseline:** independent RT-DETRv2-R18 branches using the same data interface, trainer and evaluator.
+
+The arXiv link and our BibTeX entry will be added when available.
+
+<a id="architecture"></a>
+## 🏗️ RoCoDet architecture
+
+<p align="center">
+  <img src="figures/architecture.png" alt="RoCoDet architecture with two native detection branches, SPM, OQC, RCQI and TMR" width="1000">
+</p>
+
+<p align="center">
+  <a href="figures/architecture.pdf">📄 Original PDF</a> ·
+  <a href="figures/query-interaction.pdf">🔎 Query interaction</a> ·
+  <a href="figures/paradigms.pdf">↔ Detection paradigms</a>
+</p>
+
+**SPM** estimates local position–area distributions and class counts. **OQC** condenses source queries into query centers. **RCQI** retrieves complementary source information, while **TMR** estimates input quality to scale cross-modal messages. Receiver-local position–area evidence uses a separate gate.
 
 | Configuration prefix | Model |
 | --- | --- |
-| rocodet | RoCoDet with SPM and reliability-guided query cooperation |
-| rtdetrv2 | Two independent RT-DETRv2-R18 branches |
+| `rocodet` | RoCoDet with scene priors and reliability-guided cooperation |
+| `rtdetrv2` | Two independent RT-DETRv2-R18 branches |
 
-## Installation
+<a id="benchmark"></a>
+## 🗂️ RoCo-Bench
 
-Use Python 3.10 or 3.11. Install PyTorch and torchvision for your CPU or CUDA environment, then install this project:
+RoCo-Bench adapts three existing datasets to paired detection in native RGB and RDM coordinates. It provides paired-sample selection, adapted annotations and fixed train/validation/test splits; it is not an unchanged release of the source datasets.
 
-    python -m pip install -e .
+<p align="center">
+  <img src="figures/benchmark.png" alt="Paired RGB and RDM examples from FloW-RI, CARRADA and RADIal" width="760">
+</p>
 
-Download the official RT-DETR implementation:
+<p align="center"><a href="figures/benchmark.pdf">📄 Original dataset figure PDF</a></p>
 
-    git clone https://github.com/lyuwenyu/RT-DETR.git third_party/RT-DETR
-    git -C third_party/RT-DETR checkout 29320b6
+Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are shown in their respective modalities. The paper figure uses display crops and resizing; RDM brightness is not comparable across datasets.
 
-The expected decoder file is:
+| Dataset | Train | Validation | Test | Total |
+| --- | ---: | ---: | ---: | ---: |
+| CARRADA | 3,527 | 765 | 738 | 5,030 |
+| FloW-RI | 2,339 | 533 | 557 | 3,429 |
+| RADIal | 6,162 | 984 | 1,023 | 8,169 |
 
-    third_party/RT-DETR/rtdetrv2_pytorch/src/zoo/rtdetr/rtdetrv2_decoder.py
-
-Our package declares the runtime dependencies needed to import the upstream model. An alternative checkout location can be supplied through --reference-root or ROCODET_REFERENCE_ROOT. Point it to rtdetrv2_pytorch, which contains src/.
-
-## Data and checkpoints
-
-RoCo-Bench is planned for release under CC BY-NC-SA 4.0, subject to upstream permissions and any component-specific terms.
-
-Follow [data/README.md](data/README.md) to place RoCo-Bench under data/.
-Follow [checkpoints/README.md](checkpoints/README.md) to download model weights and COCO initialization.
+### 📦 Data and model downloads
 
 | Component | Original source | RoCo-Bench download |
 | --- | --- | --- |
@@ -41,71 +75,133 @@ Follow [checkpoints/README.md](checkpoints/README.md) to download model weights 
 | FloW-RI | [Official access instructions](https://github.com/ORCAUBOAT/FloW-Dataset) | Redistribution terms or permission pending. |
 | RADIal | [Official dataset](https://github.com/valeoai/RADIal) | Redistribution terms or permission pending. |
 
-Original source links are not preprocessed RoCo-Bench downloads. Dataset assets and examples have separate terms from the software license; see [sources, citations and permissions](data/SOURCES.md).
+**[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
 
+Model download links are pending. Original source downloads are not preprocessed RoCo-Bench packages. The planned data license is CC BY-NC-SA 4.0, subject to upstream permissions and component-specific terms. See [sources, citations and permissions](data/SOURCES.md).
 
-## Train
+<a id="quick-start"></a>
+## 🚀 Quick start
 
-Download rtdetrv2_r18vd_120e_coco_rerun_48.1.pth from the official RT-DETR model links. It initializes the two independent branches.
+### 1. Install
 
-    python tools/train.py --config configs/rocodet_flowri.json --data-root data/RoCo-Bench --coco-checkpoint checkpoints/pretrained/rtdetrv2_r18vd_120e_coco_rerun_48.1.pth --output work_dirs/rocodet_flowri
+Use Python 3.10 or 3.11. Install compatible PyTorch and torchvision packages for your CPU or CUDA environment, then:
 
-For the baseline, use configs/rtdetrv2_flowri.json. Both models use the same paired-data interface, trainer and evaluator. The other supplied dataset configurations are carrada and radial.
+```bash
+git clone https://github.com/GrokCV/GrokRoCo.git
+cd GrokRoCo
+python -m pip install -e .
+```
 
-Each new training run generates a random seed and records it in config.json and the checkpoints. Resume restores the saved seed and random states.
+Download the official RT-DETR implementation at the supported revision:
 
-Training uses FP32, AdamW, gradient clipping, EMA, linear warmup, a learning-rate plateau and final cosine decay. Training pairs are shuffled without replacement and the final short batch is retained. RGB flipping and single-modality synthetic degradation are applied during training.
+```bash
+git clone https://github.com/lyuwenyu/RT-DETR.git third_party/RT-DETR
+git -C third_party/RT-DETR checkout 29320b6
+```
 
-Each epoch records training loss, validation loss and native RGB/RDM COCO metrics. The best EMA checkpoint is selected by the mean validation AP50, with earliest ties retained.
+The expected decoder file is `third_party/RT-DETR/rtdetrv2_pytorch/src/zoo/rtdetr/rtdetrv2_decoder.py`. For an alternative location, pass `--reference-root` or set `ROCODET_REFERENCE_ROOT` to the `rtdetrv2_pytorch` directory containing `src/`.
 
-Training saves best.pt and last.pt. The latter includes the model, EMA, optimizer and random states for epoch-boundary resume:
+### 2. Prepare data and weights
 
+```text
+GrokRoCo/
+├── data/RoCo-Bench/
+│   ├── samples/<dataset>/<sequence_id>/
+│   │   ├── rgb/
+│   │   └── rdm/
+│   └── labels/<dataset>/
+│       ├── train.jsonl
+│       ├── val.jsonl
+│       ├── test.jsonl
+│       └── statistics.json
+└── checkpoints/
+    ├── RoCoDet/<dataset>/
+    ├── RT-DETRv2-R18/<dataset>/
+    └── pretrained/
+```
 
-    python tools/train.py --config configs/rocodet_flowri.json --data-root data/RoCo-Bench --resume work_dirs/rocodet_flowri/last.pt --output work_dirs/rocodet_flowri
+### 3. Predict one pair
 
-## Evaluate
+A real CARRADA pair is included in [examples/](examples/README.md). Download the corresponding checkpoint, then run:
 
-    python tools/test.py --config configs/rocodet_flowri.json --checkpoint checkpoints/RoCoDet/FloW-RI/RoCoDet_FloW-RI_best_epoch_20261115.pt --data-root data/RoCo-Bench --output work_dirs/rocodet_flowri_test
+```bash
+python tools/inference.py \
+  --config configs/rocodet_carrada.json \
+  --checkpoint checkpoints/RoCoDet/CARRADA/RoCoDet_CARRADA_best_epoch_20261115.pt \
+  --data-root examples/RoCo-Bench \
+  --device cpu \
+  --output work_dirs/example_carrada.json
+```
 
-Use --device cpu for CPU evaluation or --device cuda:0 for a GPU. The output includes metrics.json, per-modality predictions, ground truth and precision–recall curves. Evaluation always uses the complete selected split and never chooses a new checkpoint.
+The output contains RGB and RDM boxes in native coordinates. Use `--device cuda:0` for a GPU. FloW-RI and RADIal sample downloads remain pending redistribution permission.
 
-## Predict one pair
+## 🏋️ Training
 
-A real CARRADA pair is included in [examples/](examples/README.md). FloW-RI and RADIal examples are pending redistribution permission. Use `--data-root examples/RoCo-Bench` to try inference without downloading the full dataset.
+For training, obtain `rtdetrv2_r18vd_120e_coco_rerun_48.1.pth` from the [official model links](https://github.com/lyuwenyu/RT-DETR/tree/29320b6/rtdetrv2_pytorch). It initializes both detection branches.
 
-    python tools/inference.py --config configs/rocodet_flowri.json --checkpoint checkpoints/RoCoDet/FloW-RI/RoCoDet_FloW-RI_best_epoch_20261115.pt --data-root data/RoCo-Bench --sample-index 0 --output work_dirs/prediction.json
+```bash
+python tools/train.py \
+  --config configs/rocodet_flowri.json \
+  --data-root data/RoCo-Bench \
+  --coco-checkpoint checkpoints/pretrained/rtdetrv2_r18vd_120e_coco_rerun_48.1.pth \
+  --output work_dirs/rocodet_flowri
+```
 
-The output contains RGB and RDM boxes in their original image coordinates.
+Use `configs/rtdetrv2_flowri.json` for the independent baseline. The other dataset suffixes are `carrada` and `radial`.
 
-## Repository layout
+Training uses FP32, AdamW, gradient clipping, EMA, linear warmup, a learning-rate plateau and final cosine decay. Sampling shuffles without replacement and retains the final short batch. RGB flipping and single-modality synthetic degradation are applied during training.
 
-    checkpoints/             Downloaded weights and placement instructions
-    data/                    Dataset and placement instructions
-    configs/                 Dataset and model configurations
-    rocodet/
-      models/
-        detector.py          Paired detector
-        rtdetr.py            Official RT-DETRv2 integration
-        decoder.py           First-layer query interface
-        interaction/
-          scene_prior.py     SPM
-          query_centers.py   OQC
-          cooperation.py     RCQI and reliability-guided cooperation
-          reliability.py     TMR
-      datasets/              Paired samples and training augmentation
-      engine/                Training, EMA and learning-rate schedule
-      evaluation/            Native-coordinate COCO evaluation
-    tools/                   Train, test and inference commands
-    tests/                   Protocol and gradient regression tests
-    licenses/                Third-party license
+A new run generates a random seed and records it in `config.json` and the checkpoints. Logs include `updates.jsonl` and `epochs.jsonl`, recording losses, learning rates and validation metrics. The best EMA checkpoint is selected by mean validation AP50, retaining the earliest tie.
 
-## Attribution
+<details>
+<summary>↩️ Resume training</summary>
 
-RT-DETRv2 implementation and COCO initialization come from [lyuwenyu/RT-DETR](https://github.com/lyuwenyu/RT-DETR), licensed under [Apache 2.0](licenses/RT-DETR-APACHE-2.0.txt). Our decoder interface adapts its decoding flow. The remaining project code uses the [MIT license](LICENSE).
+`last.pt` contains model, EMA, optimizer and random states for epoch-boundary resume. `best.pt` contains the selected model.
 
-Dataset assets and examples are governed separately by their [original sources and terms](data/SOURCES.md); the software MIT license does not cover them.
+```bash
+python tools/train.py \
+  --config configs/rocodet_flowri.json \
+  --data-root data/RoCo-Bench \
+  --resume work_dirs/rocodet_flowri/last.pt \
+  --output work_dirs/rocodet_flowri
+```
 
-## Citation
+</details>
+
+## 📊 Evaluation
+
+```bash
+python tools/test.py \
+  --config configs/rocodet_flowri.json \
+  --checkpoint checkpoints/RoCoDet/FloW-RI/RoCoDet_FloW-RI_best_epoch_20261115.pt \
+  --data-root data/RoCo-Bench \
+  --device cuda:0 \
+  --output work_dirs/rocodet_flowri_test
+```
+
+Use `--device cpu` for CPU evaluation. Evaluation covers the complete selected split and saves `metrics.json`, per-modality predictions, ground truth and precision–recall curves. It does not select a new checkpoint.
+
+## 📂 Repository layout
+
+```text
+configs/         Model and dataset configurations
+rocodet/
+  models/        Paired detectors and cooperation modules
+  datasets/      Input loading and training augmentation
+  engine/        Training loop, EMA and learning-rate schedule
+  evaluation/    Native-coordinate COCO evaluation
+tools/           Training, evaluation and inference entry points
+examples/        A paired CARRADA inference example
+figures/         Original paper figure PDFs and web previews
+data/            Dataset placement, attribution and terms
+checkpoints/     Model weight placement instructions
+tests/           Protocol and evaluation regression tests
+licenses/        Third-party code license
+```
+
+<a id="citation"></a>
+## 📚 Citation
+
 
 If you use RoCo-Bench in your research, please cite our paper and the three original dataset papers below. If you use only one component, please cite its original dataset paper alongside ours.
 
@@ -115,3 +211,11 @@ If you use RoCo-Bench in your research, please cite our paper and the three orig
 - **RADIal:** Rebut et al., *Raw High-Definition Radar for Multi-Task Learning*, CVPR 2022.
 
 BibTeX entries and official sources are available in [SOURCES.md](data/SOURCES.md#references).
+
+## 🤝 Acknowledgements and licenses
+
+We thank the creators of CARRADA, FloW-RI and RADIal. Their contributions are documented in [dataset sources](data/SOURCES.md).
+
+RT-DETRv2 implementation and COCO initialization come from [lyuwenyu/RT-DETR](https://github.com/lyuwenyu/RT-DETR), licensed under [Apache 2.0](licenses/RT-DETR-APACHE-2.0.txt). Our decoder interface adapts its decoding flow. Our original software uses the [MIT license](LICENSE).
+
+Dataset assets, examples and embedded dataset imagery retain their original terms. The software MIT license does not cover those assets or automatically license paper figures. See [figure information](figures/README.md) before reuse.
