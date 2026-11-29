@@ -1,0 +1,39 @@
+{
+  "model": "rtdetrv2",
+  "dataset": "RADIal",
+  "num_queries": 50,
+  "num_classes": 5,
+  "class_indices": [3],
+  "epochs": 80,
+  "batch_size": 8,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "warmup_updates": 2000,
+  "cosine_start": 0.75,
+  "min_learning_rate": 1e-05,
+  "ema_decay": 0.9999,
+  "ema_ramp_updates": 2000,
+  "clip_grad_norm": 0.1,
+  "auxiliary_weight": 0.01,
+  "type_loss_weight": 0.1,
+  "level_loss_weight": 0.1,
+  "position_area": {
+    "area_bins": 4,
+    "area_edges": {
+      "rdm": [
+        [-11.090354888959125, -8.094622615405134, -7.352685270675757, -6.408223661834905, -5.044165442161896]
+      ],
+      "rgb": [
+        [-6.960023707527894, -6.5384292174898455, -6.113597306890831, -5.206657304482105, -1.86834558065911]
+      ]
+    },
+    "bin_rule": "quantile",
+    "bins_source": "existing train-only oracle quantiles, fixed RADIal labels",
+    "class_conditioned": true,
+    "position_bins": 4,
+    "position_edges": {
+      "rdm": [0.041015625, 0.3056640625, 0.4658203125, 0.5751953125, 0.8955078125],
+      "rgb": [0.44583333333333336, 0.49907407407407406, 0.5078703703703704, 0.5217592592592593, 0.6995370370370371]
+    }
+  }
+}
