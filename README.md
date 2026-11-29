@@ -7,8 +7,6 @@
 
 Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimian Dai
 
-![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.1%E2%80%932.5-EE4C2C?logo=pytorch&logoColor=white)
 [![Code license](https://img.shields.io/badge/Code-MIT-16806A)](LICENSE)
 ![Paper](https://img.shields.io/badge/arXiv-coming%20soon-B31B1B)
 
@@ -54,10 +52,17 @@ The arXiv link and our BibTeX entry will be added when available.
 RoCo-Bench adapts three existing datasets to paired detection in native RGB and RDM coordinates. It provides paired-sample selection, adapted annotations and fixed train/validation/test splits; it is not an unchanged release of the source datasets.
 
 <p align="center">
-  <img src="figures/benchmark.png" alt="Paired RGB and RDM examples from FloW-RI, CARRADA and RADIal" width="760">
+  <a href="figures/benchmark.pdf"><img src="figures/benchmark.png" alt="RoCo-Bench paired samples; open the PDF for full detail" width="340"></a>
 </p>
 
-<p align="center"><a href="figures/benchmark.pdf">📄 Original dataset figure PDF</a></p>
+<details>
+<summary>🔎 Expand the full sample gallery</summary>
+
+![Paired RGB and RDM samples](figures/benchmark.png)
+
+</details>
+
+[📄 Original dataset figure PDF](figures/benchmark.pdf)
 
 Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are shown in their respective modalities. The paper figure uses display crops and resizing; RDM brightness is not comparable across datasets.
 
@@ -77,14 +82,23 @@ Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are sho
 
 **[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
 
-Model download links are pending. Original source downloads are not preprocessed RoCo-Bench packages. The planned data license is CC BY-NC-SA 4.0, subject to upstream permissions and component-specific terms. See [sources, citations and permissions](data/SOURCES.md).
+Model download links are pending. Official source downloads are not preprocessed RoCo-Bench packages. See [dataset sources and terms](data/SOURCES.md) for permissions and the proposed data license.
 
 <a id="quick-start"></a>
 ## 🚀 Quick start
 
 ### 1. Install
 
-Use Python 3.10 or 3.11. Install compatible PyTorch and torchvision packages for your CPU or CUDA environment, then:
+Validated environment: **Linux, Python 3.10, PyTorch 2.1.2 (CUDA 12.1 build), torchvision 0.16.2 and NumPy 1.26.4**. All six released checkpoints passed CPU inference checks in this environment.
+
+```bash
+conda create -n rocodet python=3.10 -y
+conda activate rocodet
+python -m pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install numpy==1.26.4
+```
+
+For a CPU-only installation, replace `cu121` with `cpu`. Use a build compatible with your hardware; see the [official installation matrix](https://pytorch.org/get-started/previous-versions/). Then install GrokRoCo:
 
 ```bash
 git clone https://github.com/GrokCV/GrokRoCo.git
@@ -134,6 +148,49 @@ python tools/inference.py \
 ```
 
 The output contains RGB and RDM boxes in native coordinates. Use `--device cuda:0` for a GPU. FloW-RI and RADIal sample downloads remain pending redistribution permission.
+
+<details>
+<summary>✅ Expected output</summary>
+
+`work_dirs/example_carrada.json` contains `sample_id` and separate `rgb`/`rdm` prediction lists. The example below shows the first prediction per modality from the verified CPU run; values are rounded. The full output contains 50 candidates per modality, including low-confidence predictions.
+
+```json
+{
+  "sample_id": "CARRADA/2019-09-16-13-25-35/000039",
+  "predictions": {
+    "rgb": [
+      {
+        "image_id": 6068,
+        "category_id": 3,
+        "bbox": [
+          2.3038,
+          361.3936,
+          196.7617,
+          356.8604
+        ],
+        "score": 0.936
+      }
+    ],
+    "rdm": [
+      {
+        "image_id": 6068,
+        "category_id": 3,
+        "bbox": [
+          0.9226,
+          11.943,
+          33.378,
+          23.736
+        ],
+        "score": 0.8076
+      }
+    ]
+  }
+}
+```
+
+`bbox` uses `[x, y, width, height]` in native pixels. `category_id` is 1-based within the dataset's active classes; it is not the global label ID. Floating-point results may vary slightly across environments.
+
+</details>
 
 ## 🏋️ Training
 

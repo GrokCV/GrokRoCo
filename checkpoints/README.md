@@ -35,3 +35,18 @@ Pass this path to --coco-checkpoint. Published RoCoDet and baseline checkpoints 
       pretrained/
 
 Weight files are excluded from Git.
+
+## Training logs
+
+Each checkpoint bundle includes a `training/` folder beside its weight file, containing `epochs.csv`, `updates.csv` and a coverage README. Logs retain observed numeric values from the original run; missing records are not reconstructed. They are historical training records, not runs of the refactored trainer.
+
+| Model | Dataset | Epoch log | Update log |
+| --- | --- | --- | --- |
+| RoCoDet | CARRADA | 50/50 | 22050/22050 |
+| RoCoDet | FloW-RI | 30/30 | 8790/8790 |
+| RoCoDet | RADIal | 54/80 | 41732/61680 |
+| RT-DETRv2-R18 | CARRADA | 50/50 | 22050/22050 |
+| RT-DETRv2-R18 | FloW-RI | 30/30 | 8790/8790 |
+| RT-DETRv2-R18 | RADIal | 80/80 | 4064/61680 |
+
+Coverage is reported through the last available epoch/update; see each `training/README.md` for row counts and completeness.
