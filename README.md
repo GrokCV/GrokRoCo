@@ -74,15 +74,22 @@ Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are sho
 
 ### 📦 Data and model downloads
 
-| Component | Original source | RoCo-Bench download |
-| --- | --- | --- |
-| CARRADA | [Official dataset](https://arthurouaknine.github.io/codeanddata/carrada) | Link pending; CC BY-NC-SA 4.0 applies. |
-| FloW-RI | [Official access instructions](https://github.com/ORCAUBOAT/FloW-Dataset) | Redistribution terms or permission pending. |
-| RADIal | [Official dataset](https://github.com/valeoai/RADIal) | Redistribution terms or permission pending. |
+| Archive | Download | Access code | Extract to |
+| --- | --- | --- | --- |
+| RoCo-Bench.zip | [Baidu Netdisk](https://pan.baidu.com/s/16C46VuurpKhpvMteIhplYw) | `6nkq` | `data/` |
+| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` | Repository root |
+
+The archives include their top-level folders. The resulting paths should be `data/RoCo-Bench/` and `checkpoints/`, without an extra nested folder.
 
 **[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
 
-Model download links are pending. Official source downloads are not preprocessed RoCo-Bench packages. See [dataset sources and terms](data/SOURCES.md) for permissions and the proposed data license.
+| Component | Original source | Terms |
+| --- | --- | --- |
+| CARRADA | [Official dataset](https://arthurouaknine.github.io/codeanddata/carrada) | CC BY-NC-SA 4.0 |
+| FloW-RI | [Official access instructions](https://github.com/ORCAUBOAT/FloW-Dataset) | Redistribution terms or permission pending confirmation. |
+| RADIal | [Official dataset](https://github.com/valeoai/RADIal) | Redistribution terms or permission pending confirmation. |
+
+See [dataset sources and terms](data/SOURCES.md) for component-specific permissions and the proposed data license. Official source downloads are not preprocessed RoCo-Bench packages.
 
 <a id="quick-start"></a>
 ## 🚀 Quick start

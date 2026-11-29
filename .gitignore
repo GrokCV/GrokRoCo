@@ -32,3 +32,6 @@ examples/RoCo-Bench/labels/RADIal/
 **/training/metrics.jsonl
 **/training/original/
 checkpoints-with-logs.zip
+
+# Reviewed training logs are delivered alongside cloud weights.
+**/train.log

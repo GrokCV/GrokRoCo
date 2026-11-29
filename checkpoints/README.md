@@ -1,7 +1,11 @@
 # Checkpoints
 
 
-Download links will be added here. Keep the model and dataset subdirectories when extracting the checkpoint bundle. All paths below are relative to checkpoints/.
+| Archive | Download | Access code |
+| --- | --- | --- |
+| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` |
+
+Extract it into the repository root. The archive already contains `checkpoints/`; do not extract it into a second `checkpoints/` folder. Keep the model and dataset subdirectories. All paths below are relative to `checkpoints/`.
 
 | Model | Dataset | Configuration | Checkpoint |
 | --- | --- | --- | --- |
@@ -38,15 +42,6 @@ Weight files are excluded from Git.
 
 ## Training records
 
-Training records are delivered in the cloud checkpoint bundle, not committed to this repository. Each model/dataset directory contains its checkpoint and a `training/` directory:
+Cloud downloads pair each checkpoint with one `train.log` in the same model/dataset directory. The log includes recorded configuration, environment, initialization, training/validation summaries and available final metrics. It is formatted from original records, not produced by a new training run. Coverage notes appear at the end.
 
-```text
-training/
-  train.log
-  config.json
-  metrics.jsonl
-  README.md
-  original/
-```
-
-`train.log` consolidates the retained original configuration, environment, initialization, training/validation events and final records. `metrics.jsonl` retains all recorded metric fields; `original/` preserves the source artifacts. These are archival compilations, not new training runs. Coverage and missing periods are documented in each training README and the log's archive-coverage section.
+Raw artifacts are retained in the complete research archive. Training logs are not committed to GitHub.

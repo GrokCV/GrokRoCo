@@ -1,7 +1,11 @@
 # Data
 
 
-Extract RoCo-Bench into this directory. Run commands from the repository root.
+| Archive | Download | Access code |
+| --- | --- | --- |
+| RoCo-Bench.zip | [Baidu Netdisk](https://pan.baidu.com/s/16C46VuurpKhpvMteIhplYw) | `6nkq` |
+
+Extract it into `data/` from the repository root. The archive already contains the `RoCo-Bench/` folder.
 
 ```text
 data/RoCo-Bench/
@@ -21,9 +25,9 @@ Each row contains sample_id, image_id, dataset_id, sequence_id, split, camera_pa
 
 Class IDs are pedestrian=0, cyclist=1, CARRADA car=2, RADIal vehicle=3 and FloW-RI waste=4. Dataset configurations select the active classes.
 
-| Component | Original source | RoCo-Bench download |
+| Component | Original source | Terms |
 | --- | --- | --- |
-| CARRADA | [Official dataset](https://arthurouaknine.github.io/codeanddata/carrada) | Link pending; CC BY-NC-SA 4.0 applies. |
+| CARRADA | [Official dataset](https://arthurouaknine.github.io/codeanddata/carrada) | CC BY-NC-SA 4.0 applies. |
 | FloW-RI | [Official access instructions](https://github.com/ORCAUBOAT/FloW-Dataset) | Redistribution terms or permission pending. |
 | RADIal | [Official dataset](https://github.com/valeoai/RADIal) | Redistribution terms or permission pending. |
 
