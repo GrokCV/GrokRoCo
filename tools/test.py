@@ -11,6 +11,7 @@ from rocodet.config import load_config, reference_root
 from rocodet.datasets.loader import make_dataset
 from rocodet.engine.trainer import seed_everything
 from rocodet.evaluation.evaluator import evaluate
+from rocodet.evaluation.robustness import evaluate_robustness
 from rocodet.models.detector import PairedDetector
 
 
@@ -22,9 +23,17 @@ def main():
     parser.add_argument("--labels")
     parser.add_argument("--split", choices=("validation", "test"), default="test")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--protocol", choices=("clean", "corruption", "spatial"), default="clean")
+    parser.add_argument(
+        "--level", type=int, choices=range(1, 6), help="Run only this severity level"
+    )
     parser.add_argument("--reference-root")
     parser.add_argument("--device", default="cuda:0")
     args = parser.parse_args()
+    if args.protocol == "clean" and args.level is not None:
+        parser.error("--level requires a robustness protocol")
+    if args.protocol != "clean" and args.split != "test":
+        parser.error("Robustness protocols use the test split")
     output = Path(args.output)
     if output.exists() and any(output.iterdir()):
         parser.error("Choose an empty output directory to keep evaluation artifacts unambiguous")
@@ -34,10 +43,24 @@ def main():
     load_weights(model, args.checkpoint)
     device = torch.device(args.device)
     model.to(device).eval()
-    dataset = make_dataset(
-        args.data_root, config["dataset"], args.split, config.get("seed", 0), args.labels
-    )
-    result = evaluate(model, dataset, config["batch_size"], device, output)
+
+    def dataset_for(transform=None):
+        return make_dataset(
+            args.data_root,
+            config["dataset"],
+            args.split,
+            config.get("seed", 0),
+            args.labels,
+            evaluation_transform=transform,
+        )
+
+    if args.protocol != "clean":
+        evaluate_robustness(
+            model, dataset_for, config["batch_size"], device, output, args.protocol, args.level
+        )
+        return
+
+    result = evaluate(model, dataset_for(), config["batch_size"], device, output)
     print(
         json.dumps(
             {

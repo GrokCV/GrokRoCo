@@ -24,7 +24,12 @@ def partial_classification(row, modality):
 
 
 class PairedDataset(Dataset):
-    def __init__(self, rows, stats, train=False, seed=42, data_root=None):
+    def __init__(
+        self, rows, stats, train=False, seed=42, data_root=None, evaluation_transform=None
+    ):
+        if train and evaluation_transform is not None:
+            raise ValueError("Evaluation transforms require a non-training split")
+        self.evaluation_transform = evaluation_transform
         if data_root is None:
             raise ValueError("An explicit dataset data_root is required")
         self.data_root = Path(data_root).resolve(strict=True)
@@ -52,6 +57,8 @@ class PairedDataset(Dataset):
         if list(rgb.shape[1::-1]) != row["rgb"]["native_size_wh"]:
             raise ValueError(f"RGB image/annotation coordinates disagree: {row['sample_id']}")
         rdm = read_rdm(row, self.data_root)
+        if self.evaluation_transform is not None:
+            rgb, rdm, row = self.evaluation_transform(rgb, rdm, row, self.stats[row["dataset_id"]])
         if self.train:
             arrays, row, flip_receipt = apply_pair(
                 rgb, rdm, row, seed=self.seed, epoch=self.epoch, split="train"

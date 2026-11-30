@@ -203,6 +203,14 @@ python tools/test.py \
 
 Use `--split validation` for validation or `--device cpu` for CPU evaluation. Run `python tools/test.py --help` for all options. Evaluation covers the complete selected split and saves `metrics.json`, per-modality predictions, ground truth and precision–recall curves. It does not select a new checkpoint.
 
+### Robustness evaluation
+
+Add `--protocol corruption` to the test command for the 50 single-input degradation conditions in Table 1(a), or `--protocol spatial` for the 20 RGB spatial shifts in Table 1(b). Use a separate empty `--output` directory for each protocol. Both modes evaluate the full test split and include their own clean reference. Add `--level 1` for a shorter check.
+
+Corruption changes one sensor at a time and preserves the original boxes. For spatial shifts, the RGB image and boxes move together while RDM inputs and annotations stay fixed. Boxes completely outside the original canvas are dropped and their frames are retained. Perturbations are deterministic for each sample and shared across checkpoints.
+
+The output `robustness.json` reports AP50 for RGB and RDM, their equal-weight average, drops from clean in percentage points, and the mean across the evaluated conditions. Native-task baselines and supplementary diagnostics use the research archive's separate evaluation scripts.
+
 ## 📂 Repository layout
 
 ```text
