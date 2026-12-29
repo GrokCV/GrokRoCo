@@ -214,6 +214,17 @@ python tools/test.py \
 
 Use `--split validation` for validation or `--device cpu` for CPU evaluation. Run `python tools/test.py --help` for all options. Evaluation covers the complete selected split and saves `metrics.json`, per-modality predictions, ground truth and precision–recall curves. It does not select a new checkpoint.
 
+### Verify Table 2
+
+After the clean test above, compare the measured RGB, RDM and mean AP50 with the [reported values](tools/table2_expected.json):
+
+```bash
+python tools/verify_table2.py --model rocodet --dataset FloW-RI \
+  --data-root data/RoCo-Bench --output work_dirs/rocodet_flowri_test
+```
+
+Use `rocodet` or the [baseline name](docs/experiments.md#independent-detectors-table-2) for `--model`. The checker validates test frame count and sample order, computes the mean before rounding and exits with a nonzero status if any score differs at two decimal places. It reads the existing `metrics.json`. Small numerical differences can occur across environments.
+
 ### Robustness evaluation
 
 Add `--protocol corruption` to the test command for the 50 single-input degradation conditions in Table 1(a), or `--protocol spatial` for the 20 RGB spatial shifts in Table 1(b). Use a separate empty `--output` directory for each protocol. Both modes evaluate the full test split and include their own clean reference. Add `--level 1` for a shorter check.
