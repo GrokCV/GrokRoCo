@@ -1,8 +1,6 @@
 # Dataset sources and terms
 
-RoCo-Bench is a derived benchmark assembled from CARRADA, FloW-RI and RADIal. Credit for the original recordings and upstream annotations belongs to their respective creators. RoCo-Bench does not imply endorsement by those creators.
-
-Our preparation selects paired frames, provides benchmark-specific splits and RGB/RDM detection annotations (including adapted or refined boxes), and reorganizes files into a common format. These annotations and splits should not be presented as the original authors' unchanged release.
+RoCo-Bench uses synchronized RGB and radar recordings from three datasets. We selected frame pairs, defined splits, adapted the bounding boxes in each modality and organized the files by sequence.
 
 ## Sources
 
@@ -14,25 +12,13 @@ Our preparation selects paired frames, provides benchmark-specific splits and RG
 
 ## Use and redistribution
 
-The GrokRoCo software license does not license third-party images, radar data or upstream annotations. These terms also apply to example samples.
+The CARRADA component and adapted annotations use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en). Credit the authors, retain notices, identify modifications, restrict use to noncommercial purposes and share adaptations under the same license.
 
-The CARRADA-derived component, including our adapted annotations, is provided under CC BY-NC-SA 4.0: retain attribution and notices, identify modifications, use it only for noncommercial purposes, and share adaptations under the same license. See the [full legal terms](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en).
-
-Public rehosting of the FloW-RI and RADIal components is pending confirmation of applicable redistribution terms or permission from the rights holders. Obtain the original data through the official sources in the meantime. Citation alone does not establish permission to redistribute. No blanket license is assigned to the combined dataset.
-
-## Planned release license
-
-The proposed license for RoCo-Bench contributions is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This is the intended release policy, not a grant of rights in third-party material for which permission is still pending.
-
-CARRADA-derived material retains its existing CC BY-NC-SA 4.0 terms. FloW-RI and RADIal will be included in a public release only after the applicable rights holders authorize the planned redistribution of processed samples and adapted annotations. Permission must also cover downstream reuse under the proposed terms; permission merely to host downloads does not establish this. If upstream terms differ, those components will be identified separately under their authorized terms.
-
-The software license remains separate. No upstream endorsement is implied.
+Redistribution permission for FloW-RI and RADIal is pending confirmation. Refer to the official sources above for access. These terms also apply to examples. The proposed CC BY-NC-SA 4.0 license for our contributions is subject to upstream permissions. The repository's MIT license covers the original software.
 
 ## References
 
-Please cite our paper and all three original dataset papers when using the full RoCo-Bench benchmark. For a single component, cite its original dataset paper alongside ours.
-
-RoCoDet / RoCo-Bench: arXiv link and BibTeX to be added.
+Please cite *Towards Projection-Free Radar–Optical Co-Detection* and the source datasets you use.
 
 ```bibtex
 @inproceedings{ouaknine2021carrada,

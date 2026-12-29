@@ -1,6 +1,6 @@
 # Main detectors and component ablations
 
-Use the [quick start](../README.md#quick-start) for RoCo-Bench, PyTorch and RT-DETRv2. The same training, inference and evaluation commands support all three datasets. Select the dataset with the configuration suffix `flowri`, `carrada` or `radial`. The [checkpoint index](../checkpoints/README.md) gives the expected files and log coverage.
+Use the [quick start](../README.md#quick-start) for RoCo-Bench, PyTorch and RT-DETRv2. The same training, inference and evaluation commands support all three datasets. Select the dataset with the configuration suffix `flowri`, `carrada` or `radial`. See the [checkpoint paths](../checkpoints/README.md).
 
 ## Independent detectors (Table 2)
 
@@ -61,7 +61,25 @@ python tools/train.py --config configs/rtdetrv2_carrada.json --baseline faster_r
   --data-root data/RoCo-Bench --output work_dirs/faster_carrada
 ```
 
-These adapters use the shared training budget and each detector's native loss. Use the same model option for training, resuming and testing. The adapters are in [rocodet/models/baselines](../rocodet/models/baselines).
+Use the same detector option for training, resuming and testing. [Adapter code](../rocodet/models/baselines)
+
+## Benchmarking (Table 3)
+
+Use the [benchmark command](../README.md#complexity-and-throughput-table-3) with a CARRADA checkpoint. For RT-DETRv2, use `configs/rtdetrv2_carrada.json` and its checkpoint. Add the matching `--baseline` for other detectors. The script accepts `--device cpu` for a quick check.
+
+- **Parameters** count all registered parameters once, including frozen layers.
+- **Core GFLOPs** sum PyTorch profiler counts for `conv2d`, `mm`, `bmm`, `addmm` and `matmul` at two FLOPs per multiply–accumulate.
+- **FPS** is the reciprocal of mean latency per pair. Each call includes decoding, applicable NMS and result conversion. Inputs are already in memory.
+
+Table 3 used one RTX 3090, FP32, TF32 disabled, and a fixed synthetic pair (RGB 1 × 3 × 640 × 640, RDM 1 × 1 × 512 × 256). Defaults are `--warmup 20 --repeats 100` with CUDA synchronization around each timed call. The profiler runs separately. Throughput depends on the hardware and runtime.
+
+The script measures the loaded implementation. Table 3 used earlier dual-branch wrappers for YOLOv5s and YOLOv8s. The released RoCoDet omits an unused frozen linear layer and skips redundant projections of the local token.
+
+| CARRADA model | Table 3 params (M) | Released params (M) | Table 3 / released core GFLOPs |
+| --- | ---: | ---: | ---: |
+| YOLOv5s | 16.96 | 14.06 | 23.66 / 23.66 |
+| YOLOv8s | 22.59 | 19.68 | 35.02 / 35.02 |
+| RoCoDet | 42.27 | 42.14 | 78.20 / 78.19 |
 
 ## Component ablations (Table 5)
 
@@ -87,8 +105,8 @@ python tools/train.py --config configs/rocodet_carrada.json --ablation no-tmr \
   --data-root data/RoCo-Bench --output work_dirs/no_tmr_carrada
 
 python tools/test.py --config configs/rocodet_carrada.json --ablation no-tmr \
-  --checkpoint work_dirs/no_tmr_carrada/best.pt --data-root data/RoCo-Bench \
+  --checkpoint checkpoints/ablations/no-tmr/CARRADA/RoCoDet_no-tmr_CARRADA.pt --data-root data/RoCo-Bench \
   --output work_dirs/no_tmr_carrada_test
 ```
 
-The experiment bundle includes the archived ablation logs. Each reported score belongs to an individual run. Differences between rows can also reflect training variability. To evaluate an ablation, use the validation-selected checkpoint produced by its training command.
+For your own run, replace the [released checkpoint](../checkpoints/README.md#component-ablations-table-5) with `work_dirs/no_tmr_carrada/best.pt`. Scores refer to individual runs.

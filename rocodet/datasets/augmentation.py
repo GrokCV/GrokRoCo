@@ -21,7 +21,7 @@ def apply_training_corruption(
     raw = json.dumps([VERSION, dataset, sample_id, epoch, seed], separators=(",", ":")).encode()
     draw_seed = int.from_bytes(hashlib.sha256(raw).digest()[:8], "big")
     rng = np.random.default_rng(draw_seed)
-    # Frozen prospective mixture; no TEST-derived condition selection.
+    # Clean, RGB-only degradation, RDM-only degradation.
     mode = rng.choice(3, p=[0.7, 0.15, 0.15])
     condition = {s: (0, 0) for s in ("rgb", "rdm")}
     for s in ("rgb",) if mode == 1 else ("rdm",) if mode == 2 else ():
