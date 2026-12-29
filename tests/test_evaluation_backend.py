@@ -1,15 +1,14 @@
 """Upstream imports must not replace the benchmark evaluation backend."""
 
-from pathlib import Path
-
 import pytest
 
+from rocodet.config import reference_root
 from rocodet.evaluation.metrics import coco_metrics
 from rocodet.models.rtdetr import load_upstream
 
 
 def test_upstream_preserves_coco_matches():
-    root = Path(__file__).resolve().parents[1] / "third_party/RT-DETR/rtdetrv2_pytorch"
+    root = reference_root()
     if not root.is_dir():
         pytest.skip("Download official RT-DETR to test its import integration")
     from pycocotools.cocoeval import COCOeval

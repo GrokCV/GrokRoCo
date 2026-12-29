@@ -137,3 +137,11 @@ class PairedDetector(nn.Module):
                         )
             predictions[side] = records
         return predictions
+
+
+def build_detector(config, reference_root, coco_checkpoint=None, backbone_checkpoint=None):
+    if config["model"] in ("rocodet", "rtdetrv2"):
+        return PairedDetector(config, reference_root, coco_checkpoint)
+    from .baselines import IndependentDetector
+
+    return IndependentDetector(config, reference_root, coco_checkpoint, backbone_checkpoint)

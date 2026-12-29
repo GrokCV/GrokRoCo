@@ -1,47 +1,56 @@
-# Checkpoints
+# Checkpoints and logs
 
+Extract the bundle into the repository root. Paths below are relative to `checkpoints/`. Keep the model and dataset directories intact. Each checkpoint contains both branches.
 
-| Archive | Download | Access code |
+| Bundle | Download | Access code |
 | --- | --- | --- |
-| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` |
+| RoCoDet and RT-DETRv2 (6 checkpoints) | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` |
+| Main table and ablation records | Pending upload | — |
 
-Extract it into the repository root. The archive already contains `checkpoints/`; do not extract it into a second `checkpoints/` folder. Keep the model and dataset subdirectories. All paths below are relative to `checkpoints/`.
+See the [experiment guide](../docs/experiments.md) for the matching model options, dependencies and training commands.
 
-| Model | Dataset | Configuration | Checkpoint |
+## Main table
+
+The 36 validation-selected checkpoints cover 12 models on three datasets. Each cell gives test Avg AP50 (%) and record coverage. Scores are transcribed from the paper. The two modality scores appear in the adjacent record.
+
+- **Complete** — the recorded epoch and optimizer update indices cover the training budget.
+- **Partial** — some epoch or update records are unavailable. See the counts in `train.log`.
+- **Evaluation only** — `evaluation.log` contains the selected checkpoint and recorded scores. The training trace was unavailable.
+
+| Model | FloW-RI | CARRADA | RADIal |
 | --- | --- | --- | --- |
-| RoCoDet | CARRADA | [rocodet_carrada.json](../configs/rocodet_carrada.json) | RoCoDet/CARRADA/RoCoDet_CARRADA_best_epoch_20261115.pt |
-| RoCoDet | FloW-RI | [rocodet_flowri.json](../configs/rocodet_flowri.json) | RoCoDet/FloW-RI/RoCoDet_FloW-RI_best_epoch_20261115.pt |
-| RoCoDet | RADIal | [rocodet_radial.json](../configs/rocodet_radial.json) | RoCoDet/RADIal/RoCoDet_RADIal_best_epoch_20261115.pt |
-| RT-DETRv2 | CARRADA | [rtdetrv2_carrada.json](../configs/rtdetrv2_carrada.json) | RT-DETRv2-R18/CARRADA/RT-DETRv2-R18_CARRADA_best_epoch_20261115.pt |
-| RT-DETRv2 | FloW-RI | [rtdetrv2_flowri.json](../configs/rtdetrv2_flowri.json) | RT-DETRv2-R18/FloW-RI/RT-DETRv2-R18_FloW-RI_best_epoch_20261115.pt |
-| RT-DETRv2 | RADIal | [rtdetrv2_radial.json](../configs/rtdetrv2_radial.json) | RT-DETRv2-R18/RADIal/RT-DETRv2-R18_RADIal_best_epoch_20261115.pt |
+| `RT-DETRv2-R18` | 63.07 · complete | 70.84 · complete | 87.16 · partial |
+| `YOLOv5s` | 67.02 · complete | 71.36 · partial | 86.10 · evaluation only |
+| `YOLOv8s` | 64.22 · evaluation only | 71.99 · partial | 86.59 · evaluation only |
+| `Faster-R-CNN` | 68.37 · evaluation only | 70.70 · evaluation only | 87.68 · partial |
+| `Cascade-R-CNN` | 38.94 · evaluation only | 69.60 · partial | 79.17 · evaluation only |
+| `FCOS` | 54.49 · evaluation only | 67.25 · partial | 80.40 · evaluation only |
+| `Deformable-DETR` | 67.25 · evaluation only | 72.79 · evaluation only | 86.33 · partial |
+| `RetinaNet` | 63.59 · evaluation only | 71.38 · complete | 81.98 · evaluation only |
+| `YOLOX-S` | 71.59 · complete | 74.82 · evaluation only | 87.54 · evaluation only |
+| `YOLOv10-S` | 61.62 · evaluation only | 72.60 · evaluation only | 86.63 · evaluation only |
+| `YOLOv9-S` | 65.22 · evaluation only | 71.41 · evaluation only | 87.10 · evaluation only |
+| `RoCoDet` | 76.51 · complete | 76.40 · complete | 88.30 · complete |
 
-## COCO initialization
+### Paths
 
-For training, download rtdetrv2_r18vd_120e_coco_rerun_48.1.pth from the [official model links](https://github.com/lyuwenyu/RT-DETR/tree/29320b6/rtdetrv2_pytorch). Place it at:
+- RoCoDet and RT-DETRv2-R18 use `<model>/<dataset>/<model>_<dataset>_best_epoch_20261115.pt`.
+- Other detectors use `<model>/<dataset>/<model>_<dataset>.pt`, e.g. `YOLOv8s/CARRADA/YOLOv8s_CARRADA.pt`.
+- Each model directory contains one record per dataset next to its checkpoint.
 
-    checkpoints/pretrained/rtdetrv2_r18vd_120e_coco_rerun_48.1.pth
+## Ablation logs
 
-Pass this path to --coco-checkpoint. Published RoCoDet and baseline checkpoints are loaded with --checkpoint for evaluation and inference.
+The eight additional component configurations have 24 records at `ablations/<variant>/<dataset>/train.log`. The full model is listed above. Ablation checkpoints can be produced by training the corresponding configuration.
 
-## Layout
+| Ablation | FloW-RI | CARRADA | RADIal |
+| --- | --- | --- | --- |
+| `tmr-only` | 70.63 · complete | 71.05 · complete | 86.91 · partial |
+| `rcqi-tmr` | 70.92 · complete | 74.00 · complete | 86.97 · partial |
+| `oqc-tmr` | 71.28 · complete | 71.32 · complete | 87.65 · partial |
+| `oqc-rcqi-tmr` | 71.61 · complete | 74.42 · partial | 87.86 · partial |
+| `spm-tmr` | 71.51 · complete | 71.96 · complete | 87.39 · complete |
+| `spm-rcqi-tmr` | 71.73 · complete | 75.67 · partial | 87.72 · complete |
+| `spm-oqc-tmr` | 71.90 · complete | 72.20 · complete | 87.73 · partial |
+| `no-tmr` | 65.57 · complete | 74.64 · complete | 87.48 · complete |
 
-    checkpoints/
-      README.md
-      RoCoDet/
-        CARRADA/
-        FloW-RI/
-        RADIal/
-      RT-DETRv2-R18/
-        CARRADA/
-        FloW-RI/
-        RADIal/
-      pretrained/
-
-Weight files are excluded from Git.
-
-## Training records
-
-Cloud downloads pair each checkpoint with one `train.log` in the same model/dataset directory. The log includes recorded configuration, environment, initialization, training/validation summaries and available final metrics. It is formatted from original records, not produced by a new training run. Coverage notes appear at the end.
-
-Raw artifacts are retained in the complete research archive. Training logs are not committed to GitHub.
+The logs summarize available archived measurements. They give coverage counts and use percentages for the test summary and fractions for AP in epoch records.

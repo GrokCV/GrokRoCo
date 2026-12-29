@@ -1,0 +1,12 @@
+[submodule "third_party/yolov9"]
+	path = third_party/yolov9
+	url = https://github.com/WongKinYiu/yolov9.git
+[submodule "third_party/yolov10"]
+	path = third_party/yolov10
+	url = https://github.com/THU-MIG/yolov10.git
+[submodule "third_party/yolox"]
+	path = third_party/yolox
+	url = https://github.com/Megvii-BaseDetection/YOLOX.git
+[submodule "third_party/yolov5"]
+	path = third_party/yolov5
+	url = https://github.com/ultralytics/yolov5.git

@@ -10,7 +10,8 @@ from rocodet.checkpoint import load_weights
 from rocodet.config import load_config, reference_root
 from rocodet.datasets.loader import make_dataset, to_device
 from rocodet.datasets.paired import collate
-from rocodet.models.detector import PairedDetector
+from rocodet.models.detector import build_detector
+from rocodet.variants import add_variant_arguments, configure_variant
 
 
 def main():
@@ -22,9 +23,10 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--reference-root")
+    add_variant_arguments(parser)
     args = parser.parse_args()
-    config = load_config(args.config)
-    model = PairedDetector(config, reference_root(args.reference_root))
+    config = configure_variant(load_config(args.config), args)
+    model = build_detector(config, reference_root(args.reference_root))
     load_weights(model, args.checkpoint)
     device = torch.device(args.device)
     model.to(device).eval()

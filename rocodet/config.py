@@ -1,8 +1,10 @@
-"""Small JSON configurations for the two supported paired detectors."""
+"""Dataset configurations shared by the paired detectors."""
 
 import json
 import secrets
 from pathlib import Path
+
+from .variants import ABLATIONS, BASELINES
 
 
 def training_seed(config, checkpoint_seed=None):
@@ -20,8 +22,12 @@ def training_seed(config, checkpoint_seed=None):
 
 def load_config(path):
     config = json.loads(Path(path).read_text(encoding="utf-8"))
-    if config["model"] not in ("rocodet", "rtdetrv2"):
-        raise ValueError("Supported models are rocodet and rtdetrv2")
+    if config["model"] not in ("rocodet", *BASELINES):
+        raise ValueError("Unknown detector")
+    if "ablation" in config and (
+        config["model"] != "rocodet" or config["ablation"] not in ABLATIONS
+    ):
+        raise ValueError("Invalid RoCoDet ablation")
     if config["batch_size"] < 1 or config["epochs"] < 1:
         raise ValueError("Batch size and epochs must be positive")
     if config["model"] == "rocodet" and config.get("position_area") is None:

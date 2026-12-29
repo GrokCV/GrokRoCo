@@ -12,7 +12,8 @@ from rocodet.datasets.loader import make_dataset
 from rocodet.engine.trainer import seed_everything
 from rocodet.evaluation.evaluator import evaluate
 from rocodet.evaluation.robustness import evaluate_robustness
-from rocodet.models.detector import PairedDetector
+from rocodet.models.detector import build_detector
+from rocodet.variants import add_variant_arguments, configure_variant
 
 
 def main():
@@ -29,6 +30,7 @@ def main():
     )
     parser.add_argument("--reference-root")
     parser.add_argument("--device", default="cuda:0")
+    add_variant_arguments(parser)
     args = parser.parse_args()
     if args.protocol == "clean" and args.level is not None:
         parser.error("--level requires a robustness protocol")
@@ -37,9 +39,9 @@ def main():
     output = Path(args.output)
     if output.exists() and any(output.iterdir()):
         parser.error("Choose an empty output directory to keep evaluation artifacts unambiguous")
-    config = load_config(args.config)
+    config = configure_variant(load_config(args.config), args)
     seed_everything(config.get("seed", 0))
-    model = PairedDetector(config, reference_root(args.reference_root))
+    model = build_detector(config, reference_root(args.reference_root))
     load_weights(model, args.checkpoint)
     device = torch.device(args.device)
     model.to(device).eval()

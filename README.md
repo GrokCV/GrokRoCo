@@ -10,7 +10,7 @@ Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimi
 [![Code license](https://img.shields.io/badge/Code-MIT-16806A)](LICENSE)
 ![Paper](https://img.shields.io/badge/arXiv-coming%20soon-B31B1B)
 
-[🚀 Quick start](#quick-start) · [🧭 Overview](#overview) · [🏗️ Architecture](#architecture) · [🗂️ RoCo-Bench](#benchmark) · [📚 Citation](#citation)
+[🚀 Quick start](#quick-start) · [🧭 Overview](#overview) · [🏗️ Architecture](#architecture) · [🗂️ RoCo-Bench](#benchmark) · [🧪 Experiments](docs/experiments.md) · [📚 Citation](#citation)
 
 </div>
 
@@ -22,7 +22,7 @@ Xuanze Jiang · Changhao Wang · Boyang Li · Weidong Sheng · Kehua Guo · Yimi
 - **Two native outputs:** RGB boxes and RDM boxes from synchronized observations.
 - **Structured cooperation:** scene priors, object-query centers and quality-guided query interaction.
 - **A paired benchmark:** 16,628 RGB–RDM frame pairs across three separately trained and evaluated datasets.
-- **A shared baseline:** independent RT-DETRv2-R18 branches using the same data interface, trainer and evaluator.
+- **Paper experiments:** [11 independent baselines and 8 component ablations](docs/experiments.md) with shared training and evaluation commands.
 
 The arXiv link and our BibTeX entry will be added when available.
 
@@ -31,7 +31,7 @@ The arXiv link and our BibTeX entry will be added when available.
 
 ### 1. Install
 
-Validated environment: **Linux, Python 3.10, PyTorch 2.1.2 (CUDA 12.1 build), torchvision 0.16.2 and NumPy 1.26.4**. All six released checkpoints passed CPU inference checks in this environment.
+Validated environment: **Linux, Python 3.10, PyTorch 2.1.2 (CUDA 12.1 build), torchvision 0.16.2 and NumPy 1.26.4**. The six RoCoDet and RT-DETRv2 checkpoints were tested on CPU in this environment. See [baseline dependencies](docs/experiments.md#optional-dependencies) for the other detectors.
 
 ```bash
 conda create -n rocodet python=3.10 -y
@@ -62,11 +62,13 @@ The expected decoder file is `third_party/RT-DETR/rtdetrv2_pytorch/src/zoo/rtdet
 | Archive | Download | Access code | Extract to |
 | --- | --- | --- | --- |
 | RoCo-Bench.zip | [Baidu Netdisk](https://pan.baidu.com/s/16C46VuurpKhpvMteIhplYw) | `6nkq` | `data/` |
-| checkpoints.zip | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` | Repository root |
+| checkpoints.zip (RoCoDet and RT-DETRv2) | [Baidu Netdisk](https://pan.baidu.com/s/1edCvtbGIrHr0KjsQQ_IUzg) | `vecg` | Repository root |
 
 The archives include their top-level folders. The resulting paths should be `data/RoCo-Bench/` and `checkpoints/`, without an extra nested folder.
 
-**[Data placement →](data/README.md)** · **[Checkpoints and model configurations →](checkpoints/README.md)**
+**[Data placement →](data/README.md)** · **[Checkpoints and log coverage →](checkpoints/README.md)**
+
+The expanded bundle contains the 36 main-table checkpoints and 60 experiment records. Its download link is pending.
 
 Dataset-specific redistribution conditions remain in effect; FloW-RI and RADIal permission confirmation is pending. See [sources and terms](data/SOURCES.md).
 
@@ -157,9 +159,17 @@ Examples from FloW-RI (top), CARRADA (middle) and RADIal (bottom). Boxes are sho
 | FloW-RI | 2,339 | 533 | 557 | 3,429 |
 | RADIal | 6,162 | 984 | 1,023 | 8,169 |
 
+## 🧪 Paper experiments
+
+| Experiment | Run option | Guide |
+| --- | --- | --- |
+| RoCoDet | `--config configs/rocodet_carrada.json` | [Quick start](#quick-start) |
+| Independent detectors | `--baseline`, e.g. `faster_rcnn` | [All 11 baselines](docs/experiments.md#independent-detectors-table-2) |
+| Component ablations | `--ablation`, e.g. `no-tmr` | [All 8 variants](docs/experiments.md#component-ablations-table-5) |
+
 ## 🏋️ Training
 
-For training, obtain `rtdetrv2_r18vd_120e_coco_rerun_48.1.pth` from the [official model links](https://github.com/lyuwenyu/RT-DETR/tree/29320b6/rtdetrv2_pytorch). It initializes both detection branches.
+For RoCoDet, its ablations and RT-DETRv2, obtain `rtdetrv2_r18vd_120e_coco_rerun_48.1.pth` from the [official model links](https://github.com/lyuwenyu/RT-DETR/tree/29320b6/rtdetrv2_pytorch). It initializes both detection branches.
 
 ```bash
 python tools/train.py \
@@ -173,7 +183,7 @@ Use `configs/rtdetrv2_flowri.json` for the independent baseline. The other datas
 
 Training uses FP32, AdamW, gradient clipping, EMA, linear warmup, a learning-rate plateau and final cosine decay. Sampling shuffles without replacement and retains the final short batch. RGB flipping and single-modality synthetic degradation are applied during training.
 
-A new run generates a random seed and records it in `config.json` and the checkpoints. Logs include `updates.jsonl` and `epochs.jsonl`, recording losses, learning rates and validation metrics. The best EMA checkpoint is selected by mean validation AP50, retaining the earliest tie.
+Logs include `updates.jsonl` and `epochs.jsonl`, recording losses, learning rates and validation metrics. The best EMA checkpoint is selected by mean validation AP50, retaining the earliest tie.
 
 <details>
 <summary>↩️ Resume training</summary>
@@ -190,6 +200,7 @@ python tools/train.py \
 
 </details>
 
+<a id="evaluation"></a>
 ## 📊 Evaluation
 
 ```bash
@@ -224,7 +235,9 @@ tools/           Training, evaluation and inference entry points
 examples/        A paired CARRADA inference example
 figures/         Original paper figure PDFs and web previews
 data/            Dataset placement, attribution and terms
-checkpoints/     Model weight placement instructions
+checkpoints/     Checkpoint and training record index
+docs/            Baseline setup and ablation commands
+third_party/     Optional upstream detector checkouts
 tests/           Protocol and evaluation regression tests
 licenses/        Third-party code license
 ```
@@ -247,5 +260,7 @@ BibTeX entries and official sources are available in [SOURCES.md](data/SOURCES.m
 We thank the creators of CARRADA, FloW-RI and RADIal. Their contributions are documented in [dataset sources](data/SOURCES.md).
 
 RT-DETRv2 implementation and COCO initialization come from [lyuwenyu/RT-DETR](https://github.com/lyuwenyu/RT-DETR), licensed under [Apache 2.0](licenses/RT-DETR-APACHE-2.0.txt). Our decoder interface adapts its decoding flow. Our original software uses the [MIT license](LICENSE).
+
+The [baseline guide](docs/experiments.md) credits the upstream detector projects. Upstream code and pretrained weights retain their respective terms.
 
 Dataset assets, examples and embedded dataset imagery retain their original terms. The software MIT license does not cover those assets or automatically license paper figures. See [figure information](figures/README.md) before reuse.

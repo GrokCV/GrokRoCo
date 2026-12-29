@@ -18,18 +18,12 @@ def save_checkpoint(path, payload):
 def load_weights(model, path):
     payload = torch.load(path, map_location="cpu", weights_only=False)
     recorded = payload.get("config")
-    if recorded and any(
-        recorded[key] != model.config[key]
-        for key in (
-            "model",
-            "dataset",
-            "class_indices",
-            "num_queries",
-            "num_classes",
-            "position_area",
-        )
-    ):
-        raise ValueError("Checkpoint and model configurations disagree")
+    if recorded:
+        fields = ["model", "dataset", "ablation"]
+        if model.config["model"] in ("rocodet", "rtdetrv2"):
+            fields.extend(["class_indices", "num_queries", "num_classes", "position_area"])
+        if any(recorded.get(key) != model.config.get(key) for key in fields):
+            raise ValueError("Checkpoint and model configurations disagree")
     model.load_state_dict(payload["model"], strict=True)
     return payload
 
